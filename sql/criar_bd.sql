@@ -1,0 +1,53 @@
+CREATE DATABASE IF NOT EXISTS boa_paragem
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE boa_paragem;
+
+CREATE TABLE utilizadores (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  tipo VARCHAR(20) NOT NULL DEFAULT 'utilizador',
+  estado VARCHAR(20) NOT NULL DEFAULT 'ativo',
+  criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE locais (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(150) NOT NULL,
+  morada VARCHAR(255),
+  latitude DECIMAL(9,6),
+  longitude DECIMAL(9,6)
+) ENGINE=InnoDB;
+
+CREATE TABLE publicacoes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  utilizador_id INT NOT NULL,
+  local_id INT NOT NULL,
+  token VARCHAR(64) NOT NULL UNIQUE,
+  descricao TEXT NOT NULL,
+  nota TINYINT NOT NULL,
+  estado VARCHAR(20) NOT NULL DEFAULT 'visivel',
+  criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (utilizador_id) REFERENCES utilizadores(id),
+  FOREIGN KEY (local_id) REFERENCES locais(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE fotografias (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  publicacao_id INT NOT NULL,
+  ficheiro VARCHAR(255) NOT NULL,
+  criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (publicacao_id) REFERENCES publicacoes(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE denuncias (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  publicacao_id INT NOT NULL,
+  utilizador_id INT NOT NULL,
+  motivo VARCHAR(255) NOT NULL,
+  estado VARCHAR(20) NOT NULL DEFAULT 'pendente',
+  criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (publicacao_id) REFERENCES publicacoes(id) ON DELETE CASCADE,
+  FOREIGN KEY (utilizador_id) REFERENCES utilizadores(id)
+) ENGINE=InnoDB;
